@@ -4,40 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>쇠뇌 제련 계산기</title>
+<title>원딜 제련 계산기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: one tall column — 쇠뇌/상대 → 이번 판 8개 → 내 후보 → 추천 3종. Forge-iron slate with a brass accent. */
+/* Layout: one column — 병종·상대 → 고급 설정(접힘) → 8개 풀 → 후보 → 추천. Forge-iron slate with a brass accent. */
 :root{
   --bg:#eef0ee; --panel:#fbfcfa; --ink:#1d2421; --muted:#5d6a64; --line:#d3d9d5;
-  --brass:#a8671b; --brass-soft:#f3e3cb; --iron:#2f4a44;
-  --deal:#b8452f; --warn:#9a5b00; --chip:#e4e9e5; --on:#ffffff;
+  --brass:#a8671b; --brass-soft:#f3e3cb; --iron:#2f4a44; --splash:#c98a2b;
+  --deal:#b8452f; --warn:#9a5b00; --chip:#e4e9e5; --on:#ffffff; --ok:#3d7a4f;
   --f-display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;
   --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#151a18; --panel:#1d2421; --ink:#e7ece9; --muted:#9aa8a1; --line:#33403b;
-  --brass:#e0a254; --brass-soft:#3a2c18; --iron:#a9cbbf;
-  --deal:#ec7a62; --warn:#e6a845; --chip:#28312d; --on:#1d2421; color-scheme:dark}}
+  --brass:#e0a254; --brass-soft:#3a2c18; --iron:#a9cbbf; --splash:#d9a24e;
+  --deal:#ec7a62; --warn:#e6a845; --chip:#28312d; --on:#1d2421; --ok:#7fc495; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#151a18; --panel:#1d2421; --ink:#e7ece9; --muted:#9aa8a1; --line:#33403b;
-  --brass:#e0a254; --brass-soft:#3a2c18; --iron:#a9cbbf;
-  --deal:#ec7a62; --warn:#e6a845; --chip:#28312d; --on:#1d2421; color-scheme:dark}
+  --brass:#e0a254; --brass-soft:#3a2c18; --iron:#a9cbbf; --splash:#d9a24e;
+  --deal:#ec7a62; --warn:#e6a845; --chip:#28312d; --on:#1d2421; --ok:#7fc495; color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
 .wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:flex;flex-direction:column;gap:18px}
 h1{font-family:var(--f-display);font-weight:400;font-size:2rem;margin:0;letter-spacing:.01em;color:var(--iron)}
 h2{font-family:var(--f-display);font-weight:400;font-size:1.3rem;margin:0;color:var(--iron);text-wrap:balance}
 h3{font-size:1rem;margin:6px 0 0;color:var(--ink)}
 .lede{color:var(--muted);margin:4px 0 0;max-width:62ch}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted);min-width:0}
-input[type=number],select{font:inherit;font-family:var(--f-num);font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;box-sizing:border-box}
+label.f,.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted);min-width:0}
+input[type=number],select,textarea{font:inherit;font-family:var(--f-num);font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;box-sizing:border-box}
 select{font-family:var(--f-body)}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+textarea{font-size:.78rem;min-height:3.4em;resize:vertical;word-break:break-all}
+input[type=range]{width:100%;accent-color:var(--brass)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .stat{font-family:var(--f-num);font-size:.85rem;color:var(--muted);margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.86rem;cursor:pointer}
@@ -47,6 +49,29 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .note{font-size:.8rem;color:var(--muted);margin:0}
 .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:4px;background:var(--brass-soft);color:var(--brass);letter-spacing:.04em;vertical-align:middle}
 .btn{border:1px solid var(--brass);background:transparent;color:var(--brass);border-radius:6px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn.solid{background:var(--brass);color:var(--on)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--ink);padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--iron);color:var(--panel)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.units button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 6px;font:inherit;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:1px}
+.units button b{font-weight:700;font-size:.95rem}
+.units button span{font-size:.72rem;color:var(--muted)}
+.units button[aria-pressed="true"]{border-color:var(--iron);box-shadow:0 0 0 1px var(--iron) inset;background:var(--panel)}
+details.adv{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:var(--panel)}
+details.adv>summary{font-size:.95rem;color:var(--ink);font-weight:500}
+details.adv[open]>summary{margin-bottom:10px}
+.tal{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:.85rem}
+.tal .tl{min-width:0}
+.tal .tl small{color:var(--muted);font-size:.72rem;margin-left:4px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.step button{border:0;background:var(--chip);color:var(--ink);width:28px;height:28px;font:inherit;cursor:pointer}
+.step output{min-width:2.4em;text-align:center;font-family:var(--f-num);font-size:.85rem}
+.step.on{border-color:var(--brass)}
+.badge{font-size:.78rem;color:var(--ok);font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--iron);color:var(--panel);border-color:var(--iron)}
 .res{display:flex;flex-direction:column;gap:10px}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);display:grid;grid-template-columns:2.2em 1fr;gap:4px 10px}
 .card.top{box-shadow:0 0 0 1px var(--brass) inset;border-color:var(--brass)}
@@ -57,18 +82,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .it.hl{background:var(--brass-soft);color:var(--brass)}
 .score{font-family:var(--f-num);margin-left:auto;font-size:1.05rem}
 .sub{grid-column:2;font-size:.8rem;color:var(--muted)}
-.bars{grid-column:2;display:grid;grid-template-columns:1fr 7.5em;gap:3px 8px;align-items:center;font-size:.8rem}
-.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--deal)}
+.bars{grid-column:2;display:grid;grid-template-columns:1fr minmax(7.5em,auto);gap:3px 8px;align-items:center;font-size:.8rem}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
 .v{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
 .flags{grid-column:2;display:flex;flex-direction:column;gap:2px;font-size:.78rem;color:var(--warn)}
 details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}
-.seg button{border:0;background:transparent;color:var(--ink);padding:7px 14px;font:inherit;font-size:.88rem;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--iron);color:var(--panel)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--iron);color:var(--panel);border-color:var(--iron)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.toast{font-size:.8rem;color:var(--ok);min-height:1.2em}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
 </style>
 
@@ -76,372 +98,497 @@ details summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 <body>
 <div class="wrap">
   <header>
-    <h1>쇠뇌 제련 계산기</h1>
-    <p class="lede">이번 판 8개 풀과 내가 만들 수 있는 후보를 넣으면, 정해진 턴 동안 상대 무리에게 넣는 총 피해(광역 포함)로만 순위를 매겨요.</p>
+    <h1>원딜 제련 계산기</h1>
+    <p class="lede">쇠뇌·장궁·독궁·화궁·강화 쇠뇌·궁기병의 전용무기 제련 조합을 비교해요. 대상 1명을 잡는 턴과, 난전이면 그동안 주변 적에게 넣은 피해로 순위를 매겨요. 입력한 값은 이 브라우저에 자동 저장돼요.</p>
   </header>
 
-  <section class="panel" aria-labelledby="s1">
-    <h2 id="s1">쇠뇌와 상대</h2>
-    <div class="grid">
-      <div class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)">쇠뇌 레벨
-        <div class="seg" role="group" aria-label="쇠뇌 레벨">
-          <button type="button" id="lv1" aria-pressed="false">Lv.1</button>
-          <button type="button" id="lv3" aria-pressed="true">중간 Lv.3</button>
-          <button type="button" id="lv6" aria-pressed="false">최대 Lv.6</button>
-        </div>
-      </div>
-      <label class="f">상대 피해 감소율 %<input type="number" id="dr" min="0" max="95" value="40"></label>
-      <div class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)">상대 HP
-        <div class="seg" role="group" aria-label="상대 HP">
-          <button type="button" id="hp0" aria-pressed="true">보통 700</button>
-          <button type="button" id="hp1" aria-pressed="false">후반 1100</button>
-        </div>
-      </div>
-      <div class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)">난전 여부
-        <div class="seg" role="group" aria-label="난전 여부">
-          <button type="button" id="mx0" aria-pressed="false">난전 아님</button>
-          <button type="button" id="mx1" aria-pressed="true">난전</button>
-        </div>
-      </div>
-      <label class="f">전투 길이(턴)<input type="number" id="T" min="1" max="60" value="12"></label>
+  <section class="panel" aria-labelledby="s5">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="s5">저장</h2>
+      <button type="button" class="btn" id="resetAll">처음 상태로</button>
     </div>
-    <p class="stat" id="baseStat"></p>
-    <div class="lv">상대 금 사슬갑옷</div>
-    <div class="row" style="align-items:flex-end">
-      <div class="seg" role="group" aria-label="상대 금 사슬갑옷">
-        <button type="button" id="gc0" aria-pressed="true">없음</button>
-        <button type="button" id="gc1" aria-pressed="false">있음</button>
-        <button type="button" id="gc2" aria-pressed="false">둘 다 비교</button>
-      </div>
-      <label class="f" style="width:140px">한 번에 받는 피해 상한<input type="number" id="cap" min="1" value="22"></label>
-    </div>
-    <p class="note">금 사슬갑옷은 한 번에 받는 피해를 상한까지로 막고, 넘친 피해는 다음 2턴에 반씩 나눠 들어가요. 큰 한 방은 늦게 들어가고, 여러 번 나눠 때리는 장비가 유리해져요.</p>
+    <p class="note">입력한 값은 이 기기·이 브라우저에 자동으로 저장돼요. 다른 기기로 옮기거나 친구에게 공유할 땐 아래 코드를 쓰세요.</p>
     <details>
-      <summary>세부 가정 바꾸기</summary>
-      <div class="grid" style="margin-top:10px">
-        <label class="f">상대 HP<input type="number" id="H" min="1" value="700"></label>
-        <label class="f">상대 공격력 (구겸)<input type="number" id="eAtk" min="1" value="18"></label>
-        <label class="f">상대 회피율 %<input type="number" id="eva" min="0" max="95" value="0"></label>
-        <label class="f">때리는 대상<select id="tRanged"><option value="0">근접 병사</option><option value="1">원거리 병사</option><option value="2">창병</option></select></label>
-        <label class="f">공격 1회당 분노<input type="number" id="rAtk" min="0" step="0.5" value="1"></label>
-        <label class="f">장비 옵션 굴림<select id="q"><option value="0">최저값</option><option value="0.5" selected>중간값</option><option value="1">최고값</option></select></label>
-        <label class="f">시간 깃발 계절 수<input type="number" id="seasons" min="0" value="1"></label>
+      <summary>다른 기기로 옮기기</summary>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px">
+        <div class="f">
+          <span>① 지금 설정을 코드로 복사</span>
+          <textarea id="codeOut" readonly spellcheck="false" aria-label="내 설정 코드"></textarea>
+          <button type="button" class="btn solid" id="copyCode" style="align-self:flex-start">코드 복사</button>
+        </div>
+        <div class="f">
+          <span>② 다른 기기에서 복사한 코드 붙여넣기</span>
+          <textarea id="codeIn" spellcheck="false" placeholder="여기에 코드를 붙여넣으세요" aria-label="붙여넣을 설정 코드"></textarea>
+          <button type="button" class="btn" id="applyCode" style="align-self:flex-start">이 코드로 불러오기</button>
+        </div>
       </div>
-      <p class="note" style="margin-top:8px">분노는 2/4에서 시작해서 4가 차면 그 턴에 연사를 쓰고 0이 된다고 봐요. 분노는 때릴 때와 맞을 때 차는데, 쇠뇌는 맞을 일이 거의 없어서 때릴 때만 계산해요. 그래서 분노의 허리띠는 효과가 없어요.</p>
+    </details>
+    <p class="toast" id="toast" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="s1">
+    <h2 id="s1">병종과 상대</h2>
+    <div class="units" id="units" role="group" aria-label="병종"></div>
+    <div class="f">레벨<div class="seg" id="lvSeg" role="group" aria-label="레벨"></div></div>
+    <p class="stat" id="baseStat"></p>
+    <div class="grid">
+      <div class="f">상대 HP
+        <div class="seg" role="group" aria-label="상대 HP"><button type="button" id="hp700">보통 700</button><button type="button" id="hp1100">후반 1100</button></div>
+        <input type="number" id="H" min="1" aria-label="상대 HP 직접 입력">
+      </div>
+      <label class="f">상대 피해 감소율 %<input type="number" id="dr" min="0" max="95"></label>
+      <label class="f">때리는 대상<select id="tgt"><option value="shield">방패병</option><option value="spear">창병</option><option value="cav">기병</option><option value="archer">궁병</option></select></label>
+      <label class="f" id="distBox">사격 거리(칸)<input type="number" id="dist" min="1" max="7"></label>
+    </div>
+    <div class="row">
+      <div class="f">난전 여부
+        <div class="seg" role="group" aria-label="난전 여부"><button type="button" id="mx0">1:1만</button><button type="button" id="mx2">섞어서</button><button type="button" id="mx1">난전만</button></div>
+      </div>
+      <label class="f" id="mixBox" style="flex:1;min-width:160px">난전 비중 <output id="mixWo"></output>%<input type="range" id="mixW" min="0" max="100" step="5"></label>
+      <label class="f" style="flex:1;min-width:160px">상대가 금사슬 낄 확률 <output id="goldO"></output>%<input type="range" id="gold" min="0" max="100" step="5"></label>
+    </div>
+    <p class="note">난전은 대상 상하좌우에 적 2명이 붙어 있는 상황이에요. 금사슬은 한 번에 받는 피해를 상한까지로 막고, 넘친 피해는 다음 2턴에 반씩 들어가요. 고정 피해는 금사슬을 무시해요.</p>
+
+    <details class="adv" id="adv">
+      <summary>고급 설정: 재능·정책 <span class="badge" id="advBadge"></span></summary>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <p class="note">잘 모르면 안 건드려도 돼요. 같은 전장에 있는 영웅의 재능만 켜고, 같은 재능을 가진 영웅이 여러 명이면 중첩 수를 올려요. 최대 중첩은 위키 기준이에요.</p>
+        <div><div class="lv">재능</div><div class="tal" id="talList"></div></div>
+        <div><div class="lv">정책</div><div class="grid" id="polList"></div></div>
+        <div class="grid">
+          <label class="f">상대 레벨 (파죽지세)<input type="number" id="eLv" min="1" max="6"></label>
+          <label class="f">싸우는 곳 (진격의 나팔)<select id="side"><option value="atk">적 영지 (공격)</option><option value="def">아군 영지 (수비)</option></select></label>
+        </div>
+        <button type="button" class="btn" id="talReset" style="align-self:flex-start">재능·정책 모두 끄기</button>
+        <details>
+          <summary>세부 가정</summary>
+          <div class="grid" style="margin-top:10px">
+            <label class="f">상대 회피율 %<input type="number" id="eva" min="0" max="95"></label>
+            <label class="f">상대 공격력 (구겸)<input type="number" id="eAtk" min="1"></label>
+            <label class="f">금사슬 상한<input type="number" id="cap" min="1"></label>
+            <label class="f">장비 옵션 굴림<select id="q"><option value="0">최저값</option><option value="0.5">중간값</option><option value="1">최고값</option></select></label>
+            <label class="f">시간 깃발 계절 수<input type="number" id="seasons" min="0"></label>
+            <label class="f">백참도 공격력 +%<input type="number" id="bcA" min="0" max="51"></label>
+          </div>
+        </details>
+      </div>
     </details>
   </section>
 
   <section class="panel" aria-labelledby="s2">
-    <div class="row" style="justify-content:space-between;align-items:center">
-      <h2 id="s2">이번 판 8개 풀</h2>
+    <div class="row" style="justify-content:space-between">
+      <h2 id="s2">이번 판 <span id="wName"></span> 8개 풀</h2>
       <span class="stat" id="poolCnt"></span>
     </div>
-    <p class="note">이번 판에 정해진 8개를 눌러주세요. 이 중 2개가 랜덤으로 붙어요.</p>
+    <p class="note">게임 도감에서 이번 판 전용무기 옵션 8개를 확인하고 눌러주세요. 병종마다 따로 저장돼요. 추천 결과의 각 줄 아래에 그 2개가 나왔을 때 붙이면 좋은 조합이 나와요.</p>
     <div id="pool"></div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
-      <label class="f">실제로 나온 랜덤 1<select id="r1"></select></label>
-      <label class="f">실제로 나온 랜덤 2<select id="r2"></select></label>
-    </div>
   </section>
 
   <section class="panel" aria-labelledby="s3">
-    <div class="row" style="justify-content:space-between;align-items:center">
+    <div class="row" style="justify-content:space-between">
       <h2 id="s3">내가 붙일 후보</h2>
-      <div class="row">
-        <button type="button" class="btn" id="allBtn">코인 모드: 전부 후보로</button>
-        <button type="button" class="btn" id="clrBtn">비우기</button>
-      </div>
+      <div class="row"><button type="button" class="btn" id="allBtn">코인 모드: 전부 후보로</button><button type="button" class="btn" id="clrBtn">비우기</button></div>
     </div>
-    <p class="note">대장간에서 나온 6개(또는 코인으로 고를 수 있는 것)를 눌러 후보로 넣으세요.</p>
-    <div class="grid">
-      <label class="f">백참도 공격력 +%<input type="number" id="bcA" min="0" max="50" value="0"></label>
-      <label class="f">명광 갑옷은 딜이 없어서 순위에서 밀려요<span class="stat" style="padding-top:6px">—</span></label>
-    </div>
+    <p class="note">대장간에서 나온 6개를 눌러 넣으세요. 하나도 안 고르면 전체 장비 기준으로 계산해요. 장비 스탯은 제련하면 절반만 붙어요.</p>
     <div id="cands"></div>
   </section>
 
   <section class="panel" aria-labelledby="s4">
     <h2 id="s4">추천</h2>
     <div class="tabs" role="tablist">
-      <button role="tab" id="t-pool" aria-selected="true">나오면 좋은 2개</button>
-      <button role="tab" id="t-now" aria-selected="false">지금 붙일 2개</button>
-      <button role="tab" id="t-solo" aria-selected="false">장비 하나씩</button>
-      <button role="tab" id="t-build" aria-selected="false">4개 빌드 비교</button>
+      <button role="tab" id="t-pool">나오면 좋은 2개</button>
+      <button role="tab" id="t-solo">장비 하나씩</button>
+      <button role="tab" id="t-build">4개 빌드 비교</button>
     </div>
     <p class="note" id="tabNote"></p>
+    <div class="legend"><span><i class="dot" style="background:var(--deal)"></i>대상 피해</span><span><i class="dot" style="background:var(--splash)"></i>주변 피해 (난전)</span></div>
     <div id="builds" hidden style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="res" id="res"></div>
-    <details>
-      <summary>계산 가정 보기</summary>
-      <ul class="note">
-        <li>"1칸 안"은 격자에서 상하좌우 칸이에요. 난전이면 노리는 대상 상하좌우에 다른 적 2명이 붙어 있다고 보고, 난전이 아니면 대상 혼자예요. 쇠뇌가 노리는 대상과 그 옆 적들을 놓고, 전투 길이만큼 턴마다 시뮬레이션해요. 모든 적에게 실제로 깎인 HP를 합친 총 피해로 순위를 매기고, 점수 100은 그 탭에서 총 피해가 가장 큰 조합이에요.</li>
-        <li>대상이 죽으면 다음 적을 노려요. 현철 지팡이는 새 대상마다 다시 터지고, 혈적자는 처치마다 공격력 +1이에요.</li>
-        <li>건곤도: 일반 공격 타마다 대상 주변 최대 4명에게 공격력 30~60% 추가 고정 피해. 가시공: 처치할 때 주변 최대 8명에게 공격력 50~100% 추가 고정 피해.</li>
-        <li>분심계: 연사 타마다 50% 확률로 분심(3턴). 분심 걸린 대상은 매 턴 공격력 20~40% 추가 고정 피해를 받고, 그 턴에 받은 고정 피해의 (레벨×10)%가 주변 최대 4명에게 퍼져요.</li>
-        <li>"추가 고정 피해는 기타 효과를 발동시키지 않는다"는 규칙대로, 분심계로 퍼지는 건 갈고리검 고정 피해와 다트로 바뀐 고정 피해뿐이고 현철·분심·건곤도·가시공의 추가 고정 피해는 안 퍼져요. 아군이 넣는 고정 피해도 퍼지지만 여기선 쇠뇌 것만 계산해요.</li>
-        <li>평소엔 일반 공격(공격력 100%) 1타, 분노 4가 차면 연사 3타(첫 타 100%, 후속 2타는 레벨별 45~70%)예요. 낭아봉·갈고리검·구겸 같은 타격 시 효과는 연사 3타 모두에 붙어요.</li>
-        <li>낭아봉은 상대의 그 순간 남은 HP로 계산해서, 상대가 깎일수록 약해져요.</li>
-        <li>피해 X%는 (공격력+추가 피해)×X%, 피해 증가는 합연산이에요. 고정 피해는 피해 감소를 무시하고, 다트는 준 피해 일부를 고정 피해로 바꿔요.</li>
-        <li>금 사슬갑옷 상한은 타격마다 따로 적용해요. 본타, 갈고리검 고정 피해, 구겸 피해, 분심계·건곤도 피해를 각각 다른 피해로 봐요.</li>
-        <li>범위 옵션은 "장비 옵션 굴림" 값 하나로 통일해요. 모래시계는 "그 턴에 한 번 더 행동"으로 해석했어요.</li>
-        <li>장비 설명에 숫자로 안 나오는 것은 점수에 넣지 않아요: 유성추 사거리 +1, 도끼(쇠뇌가 맞지 않아 HP 50% 아래로 안 떨어짐), 쌍도끼·분노의 허리띠의 분노 외 효과, 아군이 넣는 고정 피해.</li>
-        <li>방어·회복 장비와 태양 갑옷(쇠뇌 옆 칸 적이 거의 없음)은 효과를 점수에 넣지 않고, 장비에 붙은 공격력 수치만 반영해요.</li>
-      </ul>
-    </details>
   </section>
+
+
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const BASE={1:[117,6],2:[138,7],3:[163,8],4:[192,10],5:[227,12],6:[268,14]};
+const KEY="acer-ranged-calc-v1";
+
+/* ---------- 데이터 ---------- */
+const UNITS={
+ "쇠뇌":{cls:"궁병",w:"쇠뇌",rage:[2,4],range:3,st:[[117,6],[138,7],[163,8],[192,10],[227,12],[268,14]],sk:"volley",desc:"연사 3발"},
+ "장궁":{cls:"궁병",w:"장궁",rage:[6,8],range:4,st:[[78,7],[86,9],[95,11],[105,13],[116,15],[128,17]],sk:"scatter",desc:"분산 사격"},
+ "독궁":{cls:"궁병",w:"독궁",rage:[4,6],range:4,st:[[76,5],[84,6],[92,7],[101,8],[111,9],[122,10]],sk:"poison",desc:"중독"},
+ "화궁":{cls:"궁병",w:"화궁",rage:[8,10],range:4,st:[[78,6],[86,7],[95,8],[105,9],[116,10],[128,11]],sk:"fire",desc:"불화살"},
+ "강화 쇠뇌":{cls:"궁병",w:"강화 쇠뇌",rage:null,range:5,st:[[55,15],[58,19],[61,23],[64,27],[67,32],[70,38]],sk:"draw",desc:"시위 + 거리 보너스"},
+ "궁기병":{cls:"기병",w:"곡궁",rage:[2,6],range:4,st:[[93,8],[112,10],[134,12],[161,14],[193,16],[232,18]],sk:"ride",desc:"말 타고 4발"}
+};
+const UNIT_NAMES=Object.keys(UNITS);
+// 재능: [id, 이름, 최대 중첩, 적용 병종(없으면 전체), 표시 메모]
+const TALENTS=[
+ ["t_atk2","공격력 +2",3,null,"초급"],
+ ["t_atk5","공격력 +5%",3,null,"초급"],
+ ["t_dmg5","주는 피해 +5%",3,null,"초급"],
+ ["t_hold","스킬 시전 후 분노치 1 보류",1,"rage","초급"],
+ ["m_atk4","궁병 공격력 +4",2,"궁병","중급"],
+ ["m_dist","거리 1칸당 궁병이 주는 피해 +3%",2,"궁병","중급"],
+ ["m_ign","회피율 8% 무시",2,null,"중급"],
+ ["m_rage","최대 분노치 −1",1,"rage","중급"],
+ ["m_kill","대상 처치 시 공격력 +1",1,null,"중급"],
+ ["h_fix","공격 시 30% 확률로 [30%×공격력] 고정 피해",1,null,"고급"],
+ ["h_rage","공격 시 분노치 1 추가 증가",1,"rage","고급"],
+ ["x_v50","연사 시 50% 확률로 1회 추가 사격",2,"쇠뇌","고급"],
+ ["x_five","사격 5회마다 대상 최대 HP 3% 추가 피해",1,"쇠뇌","고급"],
+ ["x_yc","연사 횟수 +1",1,"쇠뇌","고급 · 유총"],
+ ["l_s50","분산 사격 시 50% 확률로 1명 추가 공격",2,"장궁","고급"],
+ ["l_a20","공격력 +20%",1,"장궁","고급"],
+ ["l_hc","HP 50% 이상 남은 대상에게 주는 피해 +20%",1,"장궁","고급 · 황충"],
+ ["l_hd","최대 분노치 +1, 주는 피해 +20%",1,"장궁","고급 · 한당"],
+ ["p_40","주는 중독 피해 +40%",1,"독궁","고급"],
+ ["p_ally","중독된 대상에게 주는 피해 +20%",1,"독궁","고급"],
+ ["f_lv","불길 최고 레벨 +1",1,"화궁","고급"],
+ ["f_20","주는 화염 피해 +20%",1,"화궁","고급"],
+ ["f_ls","불화살 50% 확률로 1칸 확산",1,"화궁","고급 · 육손"],
+ ["f_zy","화염 안의 대상에게 주는 피해 +20%",1,"화궁","고급 · 주원장"],
+ ["d_2t","활시위를 당긴 후 2턴간 사격",1,"강화 쇠뇌","고급"],
+ ["d_far","끝까지 당기기를 항상 최대 거리로 계산",1,"강화 쇠뇌","고급 · 조휴"],
+ ["c_a20","기병(활) 공격력 +20%",1,"궁기병","고급"],
+ ["c_cur","공격 시 대상 현재 HP 2% 추가 피해",2,"궁기병","고급"],
+ ["c_cv","준 피해의 20%를 고정 피해로 전환",1,"궁기병","고급"],
+ ["c_hhy","1칸 이동마다 공격력 +1% (최대 50)",1,"궁기병","고급 · 하후연"],
+ ["c_tsc","분노가 가득 찬 뒤 다음 공격 피해 +30%",1,"궁기병","고급 · 태사자"]
+];
+// 정책: [id, 이름, 값(1/2/3단계), 설명]
+const POLICIES=[
+ ["archer","궁병 정통",[10,15,20],"궁병이 주는 피해 +%"],
+ ["cav","기병 정통",[8,12,16],"기병 공격력 +%"],
+ ["horn","진격의 나팔",[10,15,20],"적 영지에서 공격력 +%"],
+ ["weap","무기 정통",[1,2,3],"레벨당 공격력 +"],
+ ["jungle","약육강식",[10,15,20],"최대 레벨 병사 주는 피해 +%"],
+ ["pajuk","파죽지세",[10,15,20],"레벨 낮은 적에게 (값×레벨 차)%"],
+ ["rookie","신병의 힘",[10,15,20],"Lv.1 병사 공격력 +%"]
+];
 const ITEMS=[
  {n:"치료검",lv:1,atk:[1,5]},
  {n:"회심검",lv:1,atk:[2,10],fx:(s,c,v)=>{s.critP+=v(.2,.4);s.critM=Math.max(s.critM,v(1.5,1.8))}},
- {n:"유성추",lv:1,atk:[2,10],fx:(s,c,v)=>{s.ignEva=1-(1-s.ignEva)*(1-v(.3,.7));s.range+=1}},
- {n:"쌍도끼",lv:1,atk:[2,10],fx:(s,c,v)=>{s.rageAtk+=1;s.rageSkill+=v(.2,.5)*2}},
+ {n:"유성추",lv:1,atk:[2,10],fx:(s,c,v)=>{s.ignEva=1-(1-s.ignEva)*(1-v(.3,.7))}},
+ {n:"쌍도끼",lv:1,atk:[2,10],fx:(s,c,v)=>{s.rageAtk+=1;s.axeP=Math.min(1,s.axeP+v(.2,.5))}},
  {n:"월아도",lv:1,atk:[2,8],fx:(s,c,v)=>{s.dmgUp+=v(.2,.5);s.ignDr=1-(1-s.ignDr)*.8;s.flags.push("월아도: 받는 피해 2배는 점수에 안 들어가요")}},
- {n:"용연검",lv:1,atk:[2,8],fx:(s,c,v)=>{s.atkPct+=v(.1,.2);s.atkGrow+=.003}},
- {n:"사슬갑옷",lv:3,hp:[20,70]},
- {n:"술 조롱박",lv:3,hp:[20,50]},
- {n:"피해 반사 갑옷",lv:3,hp:[20,80]},
- {n:"구리 방패",lv:3,hp:[20,60]},
- {n:"황월",lv:3,hp:[20,40],atk:[1,5]},
- {n:"무쇠 방패",lv:3,hp:[20,70]},
- {n:"흡혈검",lv:5,hp:[20,40],atk:[2,10]},
- {n:"환도",lv:5,hp:[20,40],atk:[2,10]},
- {n:"흑요석 갑옷",lv:5,hp:[20,50]},
- {n:"다트",lv:7,atk:[4,14],fx:(s,c,v)=>{s.conv=Math.min(1,s.conv+v(.2,.5))}},
+ {n:"용연검",lv:1,atk:[2,8],fx:(s,c,v)=>{s.atkPct+=v(.1,.2);s.grow+=.003}},
+ {n:"사슬갑옷",lv:3,hp:[20,70]},{n:"술 조롱박",lv:3,hp:[20,50]},{n:"피해 반사 갑옷",lv:3,hp:[20,80]},
+ {n:"구리 방패",lv:3,hp:[20,60]},{n:"황월",lv:3,hp:[20,40],atk:[1,5]},{n:"무쇠 방패",lv:3,hp:[20,70]},
+ {n:"흡혈검",lv:5,hp:[20,40],atk:[2,10]},{n:"환도",lv:5,hp:[20,40],atk:[2,10]},{n:"흑요석 갑옷",lv:5,hp:[20,50]},
+ {n:"다트",lv:7,atk:[4,14],fx:(s,c,v)=>{s.conv+=v(.2,.5)}},
  {n:"덩굴 방패",lv:7,hp:[20,60]},
  {n:"낭아봉",lv:7,atk:[2,8],fx:(s,c,v)=>{s.curPct+=v(.01,.05)}},
  {n:"군기",lv:7,hp:[20,50]},
  {n:"건곤도",lv:7,atk:[2,8],fx:(s,c,v)=>{s.gk+=v(.3,.6)}},
- {n:"태양 갑옷",lv:7,hp:[20,60]},
- {n:"정심회",lv:7,hp:[20,50]},
- {n:"적금순",lv:7,hp:[20,50]},
+ {n:"태양 갑옷",lv:7,hp:[20,60]},{n:"정심회",lv:7,hp:[20,50]},{n:"적금순",lv:7,hp:[20,50]},
  {n:"백사 채찍",lv:7,atk:[2,10],fx:(s,c,v)=>{s.whip+=v(.2,.5)}},
  {n:"금 사슬갑옷",lv:12,hp:[20,80]},
- {n:"갈고리검",lv:12,atk:[2,8],fx:(s,c,v)=>{s.hookP+=v(.15,.35);s.hookPct=(c.tRanged?1+c.L:2+c.L)/100}},
+ {n:"갈고리검",lv:12,atk:[2,8],fx:(s,c,v)=>{s.hookP+=v(.15,.35)}},
  {n:"호심경",lv:12,hp:[20,70]},
- {n:"도끼",lv:12,atk:[2,8],fx:(s,c)=>{s.atkLate+=3*c.L*c.lowHp}},
+ {n:"도끼",lv:12,atk:[2,8]},
  {n:"옥패",lv:12,hp:[20,50]},
  {n:"천기산",lv:12,hp:[20,40],atk:[2,6],fx:(s,c,v)=>{s.atkPct+=v(.05,.15)*1.5}},
  {n:"분심계",lv:12,atk:[2,6],fx:(s,c,v)=>{s.distract+=v(.2,.4)}},
  {n:"구겸",lv:12,atk:[2,8],fx:(s,c,v)=>{s.sickle+=v(4,8)*c.L/100*c.eAtk}},
- {n:"분노의 허리띠",lv:12,hp:[20,50],fx:(s,c,v)=>{s.rageHit+=v(.3,.5)*c.rHit}},
+ {n:"분노의 허리띠",lv:12,hp:[20,50]},
  {n:"가시공",lv:12,atk:[2,8],fx:(s,c,v)=>{s.thorn+=v(.5,1)}},
  {n:"회피 신발",lv:14,hp:[20,50]},
- {n:"혈적자",lv:14,atk:[2,8],fx:(s,c,v)=>{s.exec=Math.max(s.exec,v(.05,.2));s.killAtk=1}},
- {n:"시간 깃발",lv:14,hp:[30,30],atk:[3,3],fx:(s,c)=>{s.atk+=.5*(3+c.L)*c.seasons;s.flags.push("시간 깃발: 공격력이 붙을 확률 50%로 계산")}},
+ {n:"혈적자",lv:14,atk:[2,8],fx:(s,c,v)=>{s.exec=Math.max(s.exec,v(.05,.2));s.killAtk+=1}},
+ {n:"시간 깃발",lv:14,hp:[30,30],atk:[3,3],fx:(s,c)=>{s.flatAtk+=.5*(3+c.L)*c.seasons;s.flags.push("시간 깃발: 공격력이 붙을 확률 50%로 계산")}},
  {n:"모래시계",lv:14,atk:[2,4],fx:(s,c,v)=>{s.extra+=v(.05,.25)}},
  {n:"현목 영락",lv:14,hp:[20,50]},
  {n:"현철 지팡이",lv:14,hp:[20,40],atk:[2,6],fx:(s,c,v)=>{s.once+=v(.1,.25)}},
- {n:"백참도",lv:5,ex:1,atk:[1,1],fx:(s,c)=>{s.atkPct+=c.bcA/100}},
- {n:"명광 갑옷",lv:5,ex:1,hp:[10,10]},
+ {n:"백참도",lv:5,ex:1,fx:(s,c)=>{s.atkPct+=c.bcA/100}},
+ {n:"명광 갑옷",lv:5,ex:1,hp:[10,10]}
 ];
 const POOL=ITEMS.filter(i=>!i.ex);
 const byName=Object.fromEntries(ITEMS.map(i=>[i.n,i]));
 
-let pool=new Set();
-let cand=new Set();
-let tab="pool", gold=0, lvl=3, melee2=true;
+/* ---------- 상태 ---------- */
+const DEFAULT=()=>({unit:"쇠뇌",L:3,H:700,dr:40,tgt:"shield",dist:{},mx:2,mixW:70,gold:20,adv:false,tal:{},pol:{},eLv:3,side:"atk",
+ eva:0,eAtk:18,cap:17,q:0.5,seasons:1,bcA:0,pool:{},cand:{},rnd:{},tab:"pool",builds:[["","","",""],["","","",""],["","","",""]]});
+let S=DEFAULT();
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(DEFAULT(),JSON.parse(raw))}catch(e){}if(S.tab==="now")S.tab="pool"}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const U=()=>UNITS[S.unit];
+const arr=(o,k)=>(o[S.unit]=o[S.unit]||[]);
+const distOf=()=>S.dist[S.unit]??(S.unit==="강화 쇠뇌"?4:3);
+const talOf=()=>(S.tal[S.unit]=S.tal[S.unit]||{});
+function talApplies(t,unit){const sc=t[3];const u=UNITS[unit];if(!sc)return true;if(sc==="rage")return !!u.rage;if(sc==="궁병")return u.cls==="궁병";return sc===unit}
 
+/* ---------- 계산 문맥 ---------- */
 function ctx(){
- const g=id=>parseFloat($(id).value)||0;
- const L=lvl, t=$("tRanged").value;
- return {L,bAtk:BASE[L][1],bHp:BASE[L][0],follow:.4+.05*L,H:Math.max(1,g("H")),dr:Math.min(.95,g("dr")/100),eva:Math.min(.95,g("eva")/100),
-  nb:melee2?2:0,T:Math.max(1,Math.min(60,Math.round(g("T")))),
-  eAtk:Math.max(1,g("eAtk")),tRanged:t==="1",spear:t==="2",rAtk:g("rAtk"),rHit:0,rangeVal:0,lowHp:0,
-  q:parseFloat($("q").value),seasons:g("seasons"),spread:true,bcA:g("bcA"),cap:Math.max(1,g("cap"))};
+ const u=U(),L=S.L,adv=S.adv,tl=adv?talOf():{},pl=adv?S.pol:{};
+ const t=id=>tl[id]||0, p=id=>{const lv=pl[id]||0;if(!lv)return 0;return POLICIES.find(x=>x[0]===id)[2][lv-1]};
+ const T={atkFlat:2*t("t_atk2")+(u.cls==="궁병"?4*t("m_atk4"):0),atkPct:.05*t("t_atk5")+.2*t("l_a20")+.2*t("c_a20"),
+  dmgUp:.05*t("t_dmg5")+.2*t("l_hd"),hold:t("t_hold"),distDmg:u.cls==="궁병"?.03*t("m_dist"):0,ign:.08*t("m_ign"),
+  rageMax:-t("m_rage")+t("l_hd"),rageAdd:t("h_rage"),kill:t("m_kill"),fix:t("h_fix"),v50:t("x_v50"),five:t("x_five"),yc:t("x_yc"),
+  s50:t("l_s50"),hc:t("l_hc"),p40:t("p_40"),ally:t("p_ally"),flv:t("f_lv"),f20:t("f_20"),fls:t("f_ls"),fzy:t("f_zy"),
+  two:t("d_2t"),far:t("d_far"),cur:t("c_cur"),cv:t("c_cv"),hhy:t("c_hhy"),tsc:t("c_tsc"),weap:0};
+ if(u.cls==="궁병")T.dmgUp+=p("archer")/100;
+ if(u.cls==="기병")T.atkPct+=p("cav")/100;
+ if(S.side==="atk")T.atkPct+=p("horn")/100;
+ T.weap=p("weap")*L;
+ if(L===6)T.dmgUp+=p("jungle")/100;
+ if(L>S.eLv)T.dmgUp+=p("pajuk")*(L-S.eLv)/100;
+ if(L===1)T.atkPct+=p("rookie")/100;
+ const tg=S.tgt;
+ return {u,unit:S.unit,L,bHp:u.st[L-1][0],bAtk:u.st[L-1][1],H:Math.max(1,S.H),dr:Math.min(.95,S.dr/100),eva:Math.min(.95,S.eva/100),
+  eAtk:Math.max(1,S.eAtk),cap:Math.max(1,S.cap),q:+S.q,seasons:S.seasons,bcA:S.bcA,tg,
+  spear:u.cls==="궁병"&&tg==="spear",shieldB:u.cls==="기병"&&tg==="shield",melee:tg!=="archer",
+  hookPct:(tg==="archer"?1+L:2+L)/100,dist:T.far?u.range:distOf(),T,adv,
+  follow:.4+.05*L,scat:.4+.1*L,ride:.2+.1*L,poi:(.5+.5*L)/100,fireK:.5+.05*L,drawK:.14+.01*L};
 }
 
-// Turn-by-turn simulation: one target plus nb enemies within 1칸. gc = enemies wear 금 사슬갑옷.
-function evaluate(names,c,gc){
- const v=(lo,hi)=>lo+c.q*(hi-lo);
- const s={atk:0,atkPct:0,atkGrow:0,atkLate:0,dmgUp:0,whip:0,critP:0,critM:1.5,conv:0,ignDr:0,ignEva:0,extra:0,curPct:0,hookP:0,hookPct:0,
-  sickle:0,distract:0,once:0,exec:0,killAtk:0,gk:0,thorn:0,range:0,rageAtk:0,rageSkill:0,rageHit:0,flags:[]};
- const its=names.map(n=>byName[n]);
- its.forEach(it=>{if(it.atk)s.atk+=v(...it.atk)});
+/* ---------- 시뮬레이션 ---------- */
+function evaluate(names,c,gc,nb){
+ const v=(lo,hi)=>lo+c.q*(hi-lo),T=c.T,u=c.u;
+ const s={atkItem:0,flatAtk:0,atkPct:0,grow:0,dmgUp:0,whip:0,critP:0,critM:1.5,conv:0,ignDr:0,ignEva:0,extra:0,curPct:0,hookP:0,
+  sickle:0,distract:0,once:0,exec:0,killAtk:0,gk:0,thorn:0,rageAtk:0,axeP:0,flags:[]};
+ const its=names.map(n=>byName[n]).filter(Boolean);
+ its.forEach(it=>{if(it.atk)s.atkItem+=Math.round(v(...it.atk)/2)});
  its.forEach(it=>it.fx&&it.fx(s,c,v));
- if(c.spear){s.atkPct+=.4;s.ignDr=1-(1-s.ignDr)*.8}
- const hitP=1-c.eva*(1-s.ignEva), drE=c.dr*(1-s.ignDr), cP=Math.min(1,s.critP), critAvg=1+cP*(s.critM-1);
- const rangeMul=1+s.range*c.rangeVal;
- const en=Array.from({length:1+c.nb},()=>({hp:c.H,q:[0,0,0],dl:0,dw:0,fresh:true,dead:false}));
- let rage=2,skills=0,kills=0,firstKill=null,bonusAtk=0,primDmg=0,splashDmg=0,delayed=0,raw=0,endT=c.T;
- const hit=(e,x,w,isPrim)=>{ // one damage instance on enemy e, expected weight w
-  if(w<=0||x<=0)return;
-  const now=gc?Math.min(x,c.cap):x, ex=x-now;
-  e.hp-=now*w; raw+=x*w;
-  if(ex>0){e.q[1]+=ex*.5*w;e.q[2]+=ex*.5*w;delayed+=ex*w}
+ s.ignEva=1-(1-s.ignEva)*(1-T.ign);
+ if(c.spear)s.ignDr=1-(1-s.ignDr)*.8;
+ if(c.shieldB)s.ignDr=1-(1-s.ignDr)*.9;
+ const hitP=1-c.eva*(1-s.ignEva), drE=c.dr*(1-s.ignDr), cP=Math.min(1,s.critP);
+ const conv=Math.min(1,s.conv+.2*T.cv);
+ const condPct=(c.spear?.4:0)+(c.shieldB?.2:0)+(u.w==="곡궁"&&c.melee?.2:0);
+ const distUp=(c.unit==="강화 쇠뇌"?c.drawK*c.dist:0)+T.distDmg*c.dist;
+ const en=Array.from({length:1+nb},()=>({hp:c.H,fresh:true,dead:false,dl:0,dw:0,poi:0,fire:null,fw:0,q:[0,0,0],fx:0}));
+ const P=en[0];
+ const rMax=u.rage?Math.max(1,u.rage[1]+T.rageMax):0;
+ let rage=u.rage?Math.min(u.rage[0],rMax):0, kills=0, skills=0, hhy=0, t=0, phase=0, delayed=0, raw=0, shots=0;
+ const atkOf=()=>(c.bAtk+s.atkItem+s.flatAtk+T.atkFlat+(s.killAtk+T.kill)*kills)*(1+s.atkPct+T.atkPct+s.grow*t+condPct+.01*hhy)+T.weap;
+ const hit=(e,x,w,fixed,spread)=>{ if(w<=0||x<=0||e.dead)return;
+  if(fixed){e.hp-=x*w; if(spread)e.fx+=x*w; return}
+  raw+=x*w; const now=gc?Math.min(x,c.cap):x, ex=x-now; e.hp-=now*w;
+  if(ex>0){e.q[1]+=ex*.5*w;e.q[2]+=ex*.5*w;delayed+=ex*w}};
+ const others=e=>en.filter(o=>!o.dead&&o!==e);
+ let pNo=1; // 분심 미적용 확률 (스킬 1회)
+ const shot=(e,k,w,isSkill)=>{
+  if(e.dead||w<=0)return;
+  if(e===P&&s.exec&&e.hp<=s.exec*c.H){e.hp=0;return}
+  const atk=atkOf();
+  const add=s.curPct*Math.max(0,e.hp)+s.sickle+.02*T.cur*Math.max(0,e.hp)+(T.five?.03*c.H/5:0);
+  let up=s.dmgUp+T.dmgUp+distUp+(e.fresh?s.whip:0)+(T.hc&&e.hp>=.5*c.H?.2:0)+(T.fzy&&e.fire?.2:0)+(T.ally&&e.poi>0?.2:0)+(T.tsc&&isSkill?.3:0);
+  const coef=k+up, base=(atk+add)*coef;
+  for(const [m,ww] of [[1,1-cP],[s.critM,cP]]){ if(ww<=0)continue;
+   const val=base*m; hit(e,val*conv,w*hitP*ww,true,true); hit(e,val*(1-conv)*(1-drE),w*hitP*ww,false)}
+  if(s.hookP)hit(e,c.hookPct*c.H*coef,w*hitP*s.hookP,true,true);
+  if(T.fix)hit(e,.3*atk,w*hitP*.3,true,false);
+  if(e.fresh&&s.once)hit(e,s.once*c.H,w*hitP,true,false);
+  e.fresh=false; shots+=w;
+  if(isSkill&&s.distract){e.dw=1-(1-e.dw)*(1-.5*hitP*w); e.dl=3}
  };
- const atkNow=t=>(c.bAtk+s.atk+bonusAtk)*(1+s.atkPct+s.atkGrow*t)+s.atkLate;
- let P=null, turnFixed=0;
- const others=()=>en.filter(e=>!e.dead&&e!==P);
- const action=(w,t)=>{
-  const isSkill=rage>=4-1e-9, ks=isSkill?[1,c.follow,c.follow]:[1], atk=atkNow(t), near=others();
-  ks.forEach(k=>{
-   const up=1+s.dmgUp+(P.fresh?s.whip:0);
-   const base=(atk*k+s.curPct*Math.max(0,P.hp))*up*rangeMul;
-   const main=base*(s.conv+(1-s.conv)*(1-drE));
-   hit(P,main,w*hitP*(1-cP));hit(P,main*s.critM,w*hitP*cP);
-   turnFixed+=base*s.conv*critAvg*w*hitP;
-   if(s.hookP){hit(P,s.hookPct*c.H,w*hitP*s.hookP);turnFixed+=s.hookPct*c.H*w*hitP*s.hookP}
-   if(s.sickle)hit(P,s.sickle*(1-drE),w*hitP);
-   if(P.fresh&&s.once)hit(P,s.once*c.H,w*hitP);
-   P.fresh=false;
-   if(!isSkill&&s.gk)near.slice(0,4).forEach(o=>hit(o,s.gk*atk,w*hitP));
-  });
-  if(isSkill){skills+=w;rage=rage*(1-w)+w*s.rageSkill;if(s.distract){P.dl=3;P.dw=Math.max(P.dw,.875)}}
-  else rage+=w*(c.rAtk+s.rageAtk);
+ const normal=(w)=>{shot(P,1,w,false);
+  if(s.gk){const a=atkOf();others(P).slice(0,4).forEach(o=>hit(o,s.gk*a,w*hitP,true,false))}
+  if(u.rage)rage+=w*(1+s.rageAtk+T.rageAdd)};
+ const skill=(w)=>{
+  skills+=w;
+  if(u.sk==="volley"){const n=3+T.yc+.5*T.v50;let left=n;for(let i=0;left>0;i++){const ww=Math.min(1,left);shot(P,i===0?1:c.follow,w*ww,true);left-=ww}}
+  else if(u.sk==="scatter"){shot(P,1,w,true);const nx=4+.5*T.s50;const os=others(P);let left=nx;for(let i=0;i<os.length&&left>0;i++){const ww=Math.min(1,left);shot(os[i],c.scat,w*ww,true);left-=ww}}
+  else if(u.sk==="poison"){shot(P,1,w,true);P.poi=3}
+  else if(u.sk==="fire"){shot(P,1,w,true);const mx=3+T.flv;P.fire={seq:[...Array(mx).keys()].map(i=>i+1).concat([...Array(mx-1).keys()].map(i=>mx-1-i)),i:0};P.fw=1;
+   if(T.fls){const o=others(P)[0];if(o){o.fire={seq:P.fire.seq.slice(),i:0};o.fw=.5}}}
+  else if(u.sk==="ride"){for(let i=0;i<4;i++)shot(P,i===0?1:c.ride,w,true);if(T.hhy)hhy=Math.min(50,hhy+4)}
+  rage=rage*(1-w)+w*(T.hold+s.axeP*Math.round(.5*u.rage[1]));
  };
- for(let t=0;t<c.T;t++){
-  P=en.find(e=>!e.dead); if(!P)break;
-  const before=en.map(e=>e.hp);
-  turnFixed=0;
-  action(1,t); if(s.extra)action(s.extra,t);
-  en.forEach(e=>{if(e.dead||e.dl<=0)return;
-   const atk=atkNow(t);hit(e,s.distract*atk,e.dw);
-   if(c.spread&&e===P&&turnFixed>0)others().slice(0,4).forEach(o=>hit(o,turnFixed*c.L*.1*e.dw,1));
-   e.dl--});
-  en.forEach(e=>{if(e.dead)return;e.hp-=e.q[1];e.q=[0,e.q[2],0]});
-  rage+=s.rageHit;
-  en.forEach((e,i)=>{const d=Math.max(0,before[i]-Math.max(0,e.hp));if(e===P)primDmg+=d;else splashDmg+=d});
-  const aliveHp=en.reduce((a,e,i)=>a+(e.dead?0:before[i]),0), turnRaw=en.reduce((a,e,i)=>a+(e.dead?0:before[i]-e.hp),0);
-  // deaths (target can be executed by 혈적자)
-  let chain=true;
-  while(chain){chain=false;
-   en.forEach(e=>{if(e.dead)return;const thr=e===P?c.H*s.exec:0;
-    if(e.hp<=thr){if(e.hp>0){if(e===P)primDmg+=e.hp;else splashDmg+=e.hp}
-     e.dead=true;e.hp=0;kills++;bonusAtk+=s.killAtk;if(firstKill==null)firstKill=t+1;
-     if(s.thorn){const atk=atkNow(t);en.filter(o=>!o.dead).slice(0,8).forEach(o=>{const b=o.hp;hit(o,s.thorn*atk,1);splashDmg+=Math.max(0,b-Math.max(0,o.hp))});chain=true}}})}
-  if(!en.some(e=>!e.dead)){endT=t+Math.min(1,aliveHp/Math.max(1e-9,turnRaw));break}
+ const action=(w)=>{
+  if(u.sk==="draw"){const cyc=T.two?3:2;const shoot=(phase%cyc)!==0;if(w>=1){if(shoot)normal(1);phase++}else normal(w*(cyc-1)/cyc);return}
+  if(rage>=rMax-1e-9)skill(w); else normal(w);
+ };
+ const total=()=>en.slice(1).reduce((a,e)=>a+Math.min(c.H,c.H-Math.max(0,e.hp)),0);
+ for(t=0;t<80;t++){
+  const before=P.hp;
+  action(1); if(s.extra)action(s.extra);
+  // 턴 끝: 지속 피해
+  const atk=atkOf();
+  en.forEach(e=>{if(e.dead)return;
+   if(e.dl>0)hit(e,s.distract*atk,e.dw,true,false);
+   if(e.poi>0){hit(e,c.H*c.poi*(1+.4*T.p40),1,true,true);e.poi--}
+   if(e.fire){const lv=e.fire.seq[e.fire.i];hit(e,atk*c.fireK*lv*(1+.2*T.f20),e.fw,true,true);e.fire.i++;if(e.fire.i>=e.fire.seq.length)e.fire=null}});
+  en.forEach(e=>{if(e.dead)return;if(e.dl>0&&e.fx>0)others(e).slice(0,4).forEach(o=>hit(o,e.fx*c.L*.1*e.dw,1,true,false));});
+  en.forEach(e=>{e.fx=0;if(e.dl>0){e.dl--;if(e.dl===0)e.dw=0} if(!e.dead){e.hp-=e.q[1];e.q=[0,e.q[2],0]}});
+  // 주변 적 처치
+  en.slice(1).forEach(e=>{if(!e.dead&&e.hp<=0){e.dead=true;kills++;if(s.thorn){const a=atkOf();others(e).slice(0,8).forEach(o=>hit(o,s.thorn*a,1,true,false))}}});
+  if(P.hp<=0){
+   const f=Math.min(1,Math.max(0,before/Math.max(1e-9,before-P.hp)));
+   return {ttk:t+f,splash:total(),skills,flags:[...new Set(s.flags)],delayed:raw?delayed/raw:0,atk:atkOf()};
+  }
  }
- return {names,rate:(primDmg+splashDmg)/endT,endT,total:primDmg+splashDmg,prim:primDmg,splash:splashDmg,kills,firstKill,skills,delayed:delayed/Math.max(1e-9,raw),flags:[...new Set(s.flags)]};
+ return {ttk:80,splash:total(),skills,flags:[...new Set(s.flags)],delayed:raw?delayed/raw:0,atk:atkOf(),cap:true};
 }
 
-const pairs=a=>{const o=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o};
-
-// gold mode: 0 없음, 1 있음, 2 둘 다(평균)
+let CACHE=new Map(), CKEY="";
 function evalMode(names,c){
- if(gold===2){const a=evaluate(names,c,false),b=evaluate(names,c,true);return {...b,rate:(a.rate+b.rate)/2,rateA:a.rate,rateB:b.rate}}
- return evaluate(names,c,gold===1);
+ const key=names.slice().sort().join("|");
+ if(CACHE.has(key))return CACHE.get(key);
+ const g=S.gold/100, mw=S.mx===2?S.mixW/100:(S.mx===1?1:0);
+ const one=(nb)=>{const a=evaluate(names,c,false,nb);if(g<=0)return a;const b=evaluate(names,c,true,nb);
+  return {ttk:(1-g)*a.ttk+g*b.ttk,splash:(1-g)*a.splash+g*b.splash,skills:a.skills,flags:a.flags,delayed:b.delayed,atk:a.atk,cap:a.cap||b.cap}};
+ const res={flags:[]};
+ const parts=[];
+ if(mw>0){const m=one(2);m.rate=(c.H+m.splash)/m.ttk;parts.push([mw,m]);res.m=m}
+ if(mw<1){const o=one(0);o.rate=c.H/o.ttk;parts.push([1-mw,o]);res.o=o}
+ res.rate=parts.reduce((a,[w,x])=>a+w*x.rate,0);
+ const ref=res.m||res.o; res.flags=ref.flags; res.atk=ref.atk; res.skills=ref.skills; res.cap=ref.cap;
+ CACHE.set(key,res); return res;
 }
 
+/* ---------- 렌더링 ---------- */
+function pairs(a){const o=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o}
+function card(i){const d=document.createElement("div");d.className="card"+(i===0?" top":"");return d}
+function barsHTML(e,max){
+ const parts=[];
+ if(e.m){const w=100*e.m.rate/max, pw=w*c0.H/(c0.H+e.m.splash);
+  parts.push(`<span>난전</span><span class="bar"><i style="width:${pw.toFixed(1)}%;background:var(--deal)"></i><i style="width:${(w-pw).toFixed(1)}%;background:var(--splash)"></i></span><span class="v">${fmtT(e.m)} · 주변 −${Math.round(e.m.splash)}</span>`)}
+ if(e.o){const w=100*e.o.rate/max;parts.push(`<span>1:1</span><span class="bar"><i style="width:${w.toFixed(1)}%;background:var(--deal)"></i></span><span class="v">${fmtT(e.o)}</span>`)}
+ const extra=[`공격력 ${Math.round(e.atk)}`]; if(UNITS[S.unit].rage)extra.push(`스킬 ${e.skills.toFixed(1)}번`);
+ return `<div class="bars" style="grid-template-columns:2.6em 1fr minmax(8em,auto)">${parts.join("")}</div>
+ <div class="flags">${e.flags.map(f=>`<span>${f}</span>`).join("")}<span style="color:var(--muted)">${extra.join(" · ")}</span></div>`;
+}
+const fmtT=x=>x.ttk>=80?"80턴+":`${x.ttk.toFixed(1)}턴에 처치`;
+let c0=null;
 function run(){
- const c=ctx();
- $("baseStat").textContent=`Lv.${c.L} 기본: 공격력 ${c.bAtk} · HP ${c.bHp} · 연사 후속타 ${Math.round(c.follow*100)}% · 공격 범위 3칸`;
- const P=[...pool],C=[...cand];
+ save();
+ try{$("codeOut").value=codeOf()}catch(e){}
+ const c=ctx(); c0=c;
+ const ck=JSON.stringify([S.unit,S.L,S.H,S.dr,S.tgt,distOf(),S.mx,S.mixW,S.gold,S.adv,talOf(),S.pol,S.eLv,S.side,S.eva,S.eAtk,S.cap,S.q,S.seasons,S.bcA]);
+ if(ck!==CKEY){CACHE=new Map();CKEY=ck}
+ const u=c.u;
+ $("baseStat").textContent=`Lv.${c.L} 기본: 공격력 ${c.bAtk} · HP ${c.bHp} · 사거리 ${u.range}칸`+(u.rage?` · 분노 ${u.rage[0]}/${Math.max(1,u.rage[1]+c.T.rageMax)}`:" · 분노 없음")+` · ${u.desc}`;
+ const tc=Object.values(talOf()).reduce((a,b)=>a+b,0), pc=Object.values(S.pol).filter(Boolean).length;
+ $("advBadge").textContent=S.adv&&(tc||pc)?`재능 ${tc}개 · 정책 ${pc}개 적용 중`:"";
+ const P=arr(S.pool), C=arr(S.cand);
  $("poolCnt").textContent=`${P.length}/8 선택`;
  const res=$("res");res.innerHTML="";
- const r1=$("r1").value,r2=$("r2").value;
-
+ const tab=S.tab;
  if(tab==="build"){
-  $("tabNote").textContent="최종 4개를 직접 넣어서 비교해요. 빈 칸은 빼고 계산해요.";
-  const rows=[...document.querySelectorAll(".brow")].map(r=>[...r.querySelectorAll("select")].map(x=>x.value).filter(Boolean)).map(a=>[...new Set(a)]).filter(a=>a.length);
+  $("tabNote").textContent="최종 4개를 직접 골라서 비교해요. 빈 칸은 빼고 계산해요.";
+  const rows=S.builds.map(b=>[...new Set(b.filter(Boolean))]).filter(a=>a.length);
   if(!rows.length){res.innerHTML='<p class="note">위 빌드 칸에 장비를 골라주세요.</p>';return}
-  const xs=rows.map(n=>({n,e:evalMode(n,c)})).sort((a,b)=>b.e.rate-a.e.rate);
-  const best=xs[0].e.rate||1;
-  xs.forEach((x,i)=>{const d=card(i);
-   d.innerHTML=`<div class="rank">${i+1}</div><div class="items">${x.n.map(n=>`<span class="it">${n}</span>`).join("")}<span class="score">${(100*x.e.rate/best).toFixed(0)}</span></div>${barsHTML(x.e,best,c)}`;
-   res.appendChild(d)});
+  const xs=rows.map(n=>({n,e:evalMode(n,c)})).sort((a,b)=>b.e.rate-a.e.rate),max=xs[0].e.rate||1;
+  xs.forEach((x,i)=>{const d=card(i);d.innerHTML=`<div class="rank">${i+1}</div><div class="items">${x.n.map(n=>`<span class="it">${n}</span>`).join("")}<span class="score">${(100*x.e.rate/max).toFixed(0)}</span></div>${barsHTML(x.e,max)}`;res.appendChild(d)});
   return;
  }
  if(tab==="solo"){
-  $("tabNote").textContent=`장비 1개만 단 쇠뇌가 ${c.T}턴 동안 넣는 총 피해예요. 조합 없이 장비 자체의 딜 기여만 비교할 때 보세요.`;
-  const xs=ITEMS.map(it=>({it,e:evalMode([it.n],c)})).sort((a,b)=>b.e.rate-a.e.rate);
-  const best=xs[0].e.rate||1;
-  xs.forEach((x,i)=>{const d=card(i);
-   d.innerHTML=`<div class="rank">${i+1}</div><div class="items"><span class="it">${x.it.n}</span><span class="score">${(100*x.e.rate/best).toFixed(0)}</span></div>${barsHTML(x.e,best,c)}`;
-   res.appendChild(d)});
+  $("tabNote").textContent="장비 1개만 붙였을 때의 딜 순위예요. 조합 없이 장비 자체 기여만 볼 때 쓰세요.";
+  const xs=ITEMS.map(it=>({it,e:evalMode([it.n],c)})).sort((a,b)=>b.e.rate-a.e.rate),max=xs[0].e.rate||1;
+  xs.forEach((x,i)=>{const d=card(i);d.innerHTML=`<div class="rank">${i+1}</div><div class="items"><span class="it">${x.it.n}</span><span class="score">${(100*x.e.rate/max).toFixed(0)}</span></div>${barsHTML(x.e,max)}`;res.appendChild(d)});
   return;
  }
- if(P.length<2){res.innerHTML='<p class="note">8개 풀에서 장비를 2개 이상 골라주세요.</p>';$("tabNote").textContent="";return}
- const allC=C.length<2; const CC=allC?ITEMS.map(i=>i.n):C;
- const rp=pairs(P), up=pairs(CC);
- const all=[];
- rp.forEach(r=>up.forEach(u=>{if(u.includes(r[0])||u.includes(r[1]))return;all.push({r,u,e:evalMode([...r,...u],c)})}));
- const maxT=Math.max(1e-9,...all.map(x=>x.e.rate));
- all.forEach(x=>x.s=100*x.e.rate/maxT);
-
+ if(P.length<2){$("tabNote").textContent="";res.innerHTML='<p class="note">8개 풀에서 장비를 2개 이상 골라주세요.</p>';return}
+ const allC=C.length<2, CC=allC?ITEMS.map(i=>i.n):C;
+ const rp=pairs(P), up=pairs(CC), all=[];
+ rp.forEach(r=>up.forEach(x=>{if(x.includes(r[0])||x.includes(r[1]))return;all.push({r,u:x,e:evalMode([...r,...x],c)})}));
+ if(!all.length){res.innerHTML='<p class="note">랜덤과 겹치지 않는 후보가 2개 이상 있어야 해요.</p>';return}
+ const max=Math.max(...all.map(x=>x.e.rate));all.forEach(x=>x.s=100*x.e.rate/max);
  if(tab==="pool"){
-  $("tabNote").textContent=`8개 중 어떤 2개가 붙으면 좋은지 ${rp.length}가지 전부의 순위예요. 점수는 그 2개에 ${allC?"전체 장비 중":"내 후보 중"} 가장 잘 맞는 2개를 붙였을 때의 고점이고, 아래에 고점 조합 3개를 같이 보여줘요.`;
+  $("tabNote").textContent=`8개 중 어떤 2개가 붙으면 좋은지 ${rp.length}가지 전부의 순위예요. 점수는 ${allC?"전체 장비 중":"내 후보 중"} 가장 잘 맞는 2개를 붙였을 때의 고점이고, 아래에 고점 조합 3개를 같이 보여줘요.`;
   const grp=rp.map(r=>{const xs=all.filter(x=>x.r===r).sort((a,b)=>b.s-a.s);return xs.length?{r,xs}:null}).filter(Boolean).sort((a,b)=>b.xs[0].s-a.xs[0].s);
   grp.forEach((g,i)=>{const d=card(i),top=g.xs[0];
-   d.innerHTML=`<div class="rank">${i+1}</div><div class="items">${g.r.map(n=>`<span class="it hl">${n}</span>`).join("")}<span class="score">${top.s.toFixed(0)}</span></div>
-   ${barsHTML(top.e,maxT,c)}
-   <div class="sub">${g.xs.slice(0,3).map((x,k)=>`${k+1}. + ${x.u.join(" + ")} · ${x.s.toFixed(0)}점 (턴당 ${x.e.rate.toFixed(0)})`).join("<br>")}</div>`;
+   d.innerHTML=`<div class="rank">${i+1}</div><div class="items">${g.r.map(n=>`<span class="it hl">${n}</span>`).join("")}<span class="score">${top.s.toFixed(0)}</span></div>${barsHTML(top.e,max)}
+   <div class="sub">${g.xs.slice(0,3).map((x,k)=>`${k+1}. + ${x.u.join(" + ")} · ${x.s.toFixed(0)}점`).join("<br>")}</div>`;
    res.appendChild(d)});
   return;
  }
- if(r1===""||r2===""){$("tabNote").textContent="";res.innerHTML='<p class="note">위에서 "실제로 나온 랜덤" 2개를 고르면 지금 붙일 2개를 추천해요.</p>';return}
- if(r1===r2){$("tabNote").textContent="";res.innerHTML='<p class="note">랜덤 2개는 중복이 안 나와요. 서로 다른 장비를 골라주세요.</p>';return}
- $("tabNote").textContent=`${r1} + ${r2}에 붙일 2개 순서예요.`;
- const xs=all.filter(x=>x.r.includes(r1)&&x.r.includes(r2)).sort((a,b)=>b.s-a.s);
- if(!xs.length){res.innerHTML='<p class="note">랜덤과 겹치지 않는 후보가 2개 이상 있어야 해요.</p>';return}
- xs.slice(0,8).forEach((x,i)=>res.appendChild(full(x,i+1,"now",maxT,c)));
+
 }
 
-function card(i){const d=document.createElement("div");d.className="card"+(i===0?" top":"");return d}
-function barsHTML(e,max,c){
- const w=Math.max(3,Math.min(100,100*e.rate/max)), pw=e.total>0?w*e.prim/e.total:0;
- const txt=e.rateA!=null?`턴당 ${e.rateA.toFixed(0)} / ${e.rateB.toFixed(0)}`:`턴당 ${e.rate.toFixed(0)}`;
- const extra=[`대상 ${Math.round(e.prim)} · 주변 ${Math.round(e.splash)}`,`처치 ${e.kills}명${e.firstKill?` (첫 처치 ${e.firstKill}턴)`:""}`,`연사 ${e.skills.toFixed(1)}번`];
- if(gold>0&&e.delayed>0.005)extra.push(`금사슬로 늦게 들어간 피해 ${(e.delayed*100).toFixed(0)}%`);
- return `<div class="bars"><span class="bar"><i style="width:${w.toFixed(1)}%;background:linear-gradient(90deg,var(--deal) ${(100*pw/w).toFixed(0)}%,var(--brass) 0)"></i></span><span class="v">${txt}</span></div>
- <div class="flags">${e.flags.map(f=>`<span>${f}</span>`).join("")}<span style="color:var(--muted)">${extra.join(" · ")}</span></div>`;
-}
-function full(x,rank,mode,max,c){
- const d=card(rank-1);
- const it=x.r.map(n=>`<span class="it${mode==="pool"?" hl":" fixed"}">${n}</span>`).join("")+x.u.map(n=>`<span class="it${mode==="pool"?" fixed":""}">${n}</span>`).join("");
- d.innerHTML=`<div class="rank">${rank}</div><div class="items">${it}<span class="score">${x.s.toFixed(0)}</span></div>${barsHTML(x.e,max,c)}`;
- return d;
-}
-
-function chipGroups(box,list,set,opt){
+/* ---------- 입력 UI ---------- */
+function seg(el,items,cur,onPick){el.innerHTML="";items.forEach(([val,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-pressed",val===cur);b.onclick=()=>onPick(val);el.appendChild(b)})}
+function chipGroups(box,list,set,max,onChange){
  box.innerHTML="";
  const groups=[["재제작 성장형",list.filter(i=>i.ex)],...[1,3,5,7,12,14].map(l=>["대장간 Lv."+l,list.filter(i=>!i.ex&&i.lv===l)])];
- groups.forEach(([t,arr])=>{
-  if(!arr.length)return;
+ groups.forEach(([t,a])=>{if(!a.length)return;
   const h=document.createElement("div");h.className="lv";h.textContent=t;box.appendChild(h);
   const w=document.createElement("div");w.className="chips";
-  arr.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=it.n;
-   const on=set.has(it.n);b.setAttribute("aria-pressed",on?"true":"false");
-   if(opt.max&&!on&&set.size>=opt.max)b.disabled=true;
-   b.onclick=()=>{on?set.delete(it.n):set.add(it.n);refresh()};
-   w.appendChild(b)});
-  box.appendChild(w);
- });
+  a.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=it.n;const on=set.includes(it.n);
+   b.setAttribute("aria-pressed",on);if(max&&!on&&set.length>=max)b.disabled=true;
+   b.onclick=()=>{const i=set.indexOf(it.n);i>=0?set.splice(i,1):set.push(it.n);onChange()};w.appendChild(b)});
+  box.appendChild(w)});
 }
-function fillRandom(){
- ["r1","r2"].forEach(id=>{const s=$(id),cur=s.value;s.innerHTML='<option value="">아직 안 나옴</option>';
-  [...pool].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;s.appendChild(o)});
-  s.value=pool.has(cur)?cur:""});
+function renderUnits(){
+ const box=$("units");box.innerHTML="";
+ UNIT_NAMES.forEach(n=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",n===S.unit);
+  b.innerHTML=`<b>${n}</b><span>${UNITS[n].desc}</span>`;b.onclick=()=>{S.unit=n;renderAll()};box.appendChild(b)});
+ seg($("lvSeg"),[1,2,3,4,5,6].map(l=>[l,"Lv."+l]),S.L,l=>{S.L=l;renderAll()});
+ $("wName").textContent=U().w;
 }
-function refresh(){chipGroups($("pool"),POOL,pool,{max:8});chipGroups($("cands"),ITEMS,cand,{});fillRandom();run()}
-function setTab(t){tab=t;$("builds").hidden=t!=="build";["pool","now","solo","build"].forEach(k=>$("t-"+k).setAttribute("aria-selected",k===t));run()}
-function setLv(l){lvl=l;[1,3,6].forEach(k=>$("lv"+k).setAttribute("aria-pressed",k===l));run()}
-[1,3,6].forEach(k=>$("lv"+k).onclick=()=>setLv(k));
-function setMx(m){melee2=m;$("mx0").setAttribute("aria-pressed",!m);$("mx1").setAttribute("aria-pressed",m);run()}
-$("mx0").onclick=()=>setMx(false);$("mx1").onclick=()=>setMx(true);
-function setHp(v){$("H").value=v;syncHp()}
-function syncHp(){const h=$("H").value;$("hp0").setAttribute("aria-pressed",h==="700");$("hp1").setAttribute("aria-pressed",h==="1100");run()}
-$("hp0").onclick=()=>setHp(700);$("hp1").onclick=()=>setHp(1100);$("H").addEventListener("input",syncHp);
-function setGold(g){gold=g;[0,1,2].forEach(k=>$("gc"+k).setAttribute("aria-pressed",k===g));run()}
-["pool","now","solo","build"].forEach(k=>$("t-"+k).onclick=()=>setTab(k));
-[0,1,2].forEach(k=>$("gc"+k).onclick=()=>setGold(k));
-$("allBtn").onclick=()=>{cand=new Set(ITEMS.map(i=>i.n));refresh()};
-$("clrBtn").onclick=()=>{cand.clear();refresh()};
-document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{
- if((el.id==="r1"||el.id==="r2")&&$("r1").value&&$("r2").value)setTab("now");else run()}));
-function addBuildRow(){
- const box=$("builds"), r=document.createElement("div");r.className="brow grid";r.style.gridTemplateColumns="repeat(auto-fill,minmax(130px,1fr))";
- const n=box.querySelectorAll(".brow").length+1;
- for(let i=0;i<4;i++){const sel=document.createElement("select");sel.setAttribute("aria-label",`빌드 ${n} 장비 ${i+1}`);
-  sel.innerHTML='<option value="">—</option>'+ITEMS.map(it=>`<option>${it.n}</option>`).join("");sel.addEventListener("input",run);r.appendChild(sel)}
- const lab=document.createElement("div");lab.className="lv";lab.textContent=`빌드 ${n}`;
- box.insertBefore(lab,$("addB"));box.insertBefore(r,$("addB"));
+function renderTalents(){
+ const box=$("talList");box.innerHTML="";const tl=talOf();
+ TALENTS.filter(t=>talApplies(t,S.unit)).forEach(t=>{
+  const [id,label,max,,tier]=t; const n=tl[id]||0;
+  const l=document.createElement("div");l.className="tl";l.innerHTML=`${label}<small>${tier} · 최대 ${max}</small>`;
+  const st=document.createElement("div");st.className="step"+(n?" on":"");
+  st.innerHTML=`<button type="button" aria-label="${label} 줄이기">−</button><output>${n}</output><button type="button" aria-label="${label} 늘리기">+</button>`;
+  const [m,,p]=st.children;m.onclick=()=>{tl[id]=Math.max(0,n-1);if(!tl[id])delete tl[id];renderTalents();run()};p.onclick=()=>{tl[id]=Math.min(max,n+1);renderTalents();run()};
+  box.appendChild(l);box.appendChild(st)});
+ const pb=$("polList");pb.innerHTML="";
+ POLICIES.forEach(([id,name,vals,desc])=>{
+  if(id==="archer"&&U().cls!=="궁병")return; if(id==="cav"&&U().cls!=="기병")return;
+  const lab=document.createElement("label");lab.className="f";lab.innerHTML=`${name}<select aria-label="${name}"><option value="0">끔</option>${vals.map((x,i)=>`<option value="${i+1}">${i+1}단계 (${x}${id==="weap"?"":"%"})</option>`).join("")}</select>`;
+  const sel=lab.querySelector("select");sel.value=S.pol[id]||0;sel.title=desc;sel.onchange=()=>{const v=+sel.value;if(v)S.pol[id]=v;else delete S.pol[id];run()};pb.appendChild(lab)});
 }
-(function(){const b=document.createElement("button");b.type="button";b.className="btn";b.id="addB";b.textContent="빌드 줄 추가";b.style.alignSelf="flex-start";b.onclick=addBuildRow;$("builds").appendChild(b);for(let i=0;i<3;i++)addBuildRow()})();
-refresh();
+function renderPool(){
+ const P=arr(S.pool),C=arr(S.cand);
+ chipGroups($("pool"),POOL,P,8,()=>{renderPool();run()});
+ chipGroups($("cands"),ITEMS,C,0,()=>{renderPool();run()});
+
+}
+function renderBuilds(){
+ const box=$("builds");box.innerHTML="";
+ S.builds.forEach((b,bi)=>{const lab=document.createElement("div");lab.className="lv";lab.textContent=`빌드 ${bi+1}`;box.appendChild(lab);
+  const r=document.createElement("div");r.className="grid";r.style.gridTemplateColumns="repeat(auto-fill,minmax(130px,1fr))";
+  b.forEach((val,i)=>{const sel=document.createElement("select");sel.setAttribute("aria-label",`빌드 ${bi+1} 장비 ${i+1}`);
+   sel.innerHTML='<option value="">—</option>'+ITEMS.map(it=>`<option>${it.n}</option>`).join("");sel.value=val;sel.onchange=()=>{b[i]=sel.value;run()};r.appendChild(sel)});
+  box.appendChild(r)});
+ const add=document.createElement("button");add.type="button";add.className="btn";add.textContent="빌드 줄 추가";add.style.alignSelf="flex-start";
+ add.onclick=()=>{S.builds.push(["","","",""]);renderBuilds()};box.appendChild(add);
+}
+function renderInputs(){
+ $("H").value=S.H;$("dr").value=S.dr;$("tgt").value=S.tgt;$("dist").value=distOf();
+ $("distBox").hidden=!(S.unit==="강화 쇠뇌"||(S.adv&&(talOf().m_dist||0)));
+ $("hp700").setAttribute("aria-pressed",S.H===700);$("hp1100").setAttribute("aria-pressed",S.H===1100);
+ [0,1,2].forEach(k=>$("mx"+k).setAttribute("aria-pressed",S.mx===k));$("mixBox").hidden=S.mx!==2;
+ $("mixW").value=S.mixW;$("mixWo").textContent=S.mixW;$("gold").value=S.gold;$("goldO").textContent=S.gold;
+ $("adv").open=!!S.adv;$("eLv").value=S.eLv;$("side").value=S.side;
+ ["eva","eAtk","cap","seasons","bcA"].forEach(k=>$(k).value=S[k]);$("q").value=String(S.q);
+ ["pool","solo","build"].forEach(k=>$("t-"+k).setAttribute("aria-selected",S.tab===k));$("builds").hidden=S.tab!=="build";
+}
+function renderAll(){renderUnits();renderTalents();renderPool();renderBuilds();renderInputs();run()}
+
+/* ---------- 이벤트 ---------- */
+const num=(id,key,fn)=>$(id).addEventListener("input",()=>{const v=parseFloat($(id).value);if(!isNaN(v)){S[key]=v;fn&&fn();run()}});
+num("H","H",()=>{$("hp700").setAttribute("aria-pressed",S.H===700);$("hp1100").setAttribute("aria-pressed",S.H===1100)});
+num("dr","dr");num("eLv","eLv");num("eva","eva");num("eAtk","eAtk");num("cap","cap");num("seasons","seasons");num("bcA","bcA");
+$("dist").addEventListener("input",()=>{const v=parseFloat($("dist").value);if(!isNaN(v)){S.dist[S.unit]=v;run()}});
+$("hp700").onclick=()=>{S.H=700;renderInputs();run()};$("hp1100").onclick=()=>{S.H=1100;renderInputs();run()};
+$("tgt").onchange=()=>{S.tgt=$("tgt").value;run()};$("side").onchange=()=>{S.side=$("side").value;run()};$("q").onchange=()=>{S.q=+$("q").value;run()};
+[0,1,2].forEach(k=>$("mx"+k).onclick=()=>{S.mx=k;renderInputs();run()});
+$("mixW").addEventListener("input",()=>{S.mixW=+$("mixW").value;$("mixWo").textContent=S.mixW;run()});
+$("gold").addEventListener("input",()=>{S.gold=+$("gold").value;$("goldO").textContent=S.gold;run()});
+$("adv").addEventListener("toggle",()=>{if(S.adv!==$("adv").open){S.adv=$("adv").open;renderInputs();run()}});
+$("talReset").onclick=()=>{S.tal[S.unit]={};S.pol={};renderTalents();renderInputs();run()};
+["pool","solo","build"].forEach(k=>$("t-"+k).onclick=()=>{S.tab=k;renderInputs();run()});
+$("allBtn").onclick=()=>{S.cand[S.unit]=ITEMS.map(i=>i.n);renderPool();run()};
+$("clrBtn").onclick=()=>{S.cand[S.unit]=[];renderPool();run()};
+const toast=m=>{$("toast").textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").textContent="",3500)};
+const codeOf=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+$("copyCode").onclick=()=>{
+ const code=codeOf();$("codeOut").value=code;
+ const ok=()=>toast("코드를 복사했어요. 다른 기기에서 ②번 칸에 붙여넣으세요.");
+ const fb=()=>{$("codeOut").focus();$("codeOut").select();toast("자동 복사가 안 돼서 코드를 선택해뒀어요. 길게 눌러 복사하세요.")};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,fb);else fb()};
+$("applyCode").onclick=()=>{const raw=$("codeIn").value.trim();if(!raw){toast("②번 칸에 붙여넣은 코드가 없어요.");return}
+ try{const o=JSON.parse(decodeURIComponent(escape(atob(raw))));S=Object.assign(DEFAULT(),o);if(S.tab==="now")S.tab="pool";$("codeIn").value="";renderAll();toast("설정을 불러왔어요.")}catch(e){toast("코드를 읽지 못했어요. 코드 전체를 빠짐없이 붙여넣었는지 확인해주세요.")}};
+$("resetAll").onclick=()=>{if($("resetAll").dataset.arm){S=DEFAULT();delete $("resetAll").dataset.arm;$("resetAll").textContent="처음 상태로";renderAll();toast("처음 상태로 돌렸어요.")}
+ else{$("resetAll").dataset.arm=1;$("resetAll").textContent="한 번 더 누르면 모두 지워져요";setTimeout(()=>{delete $("resetAll").dataset.arm;$("resetAll").textContent="처음 상태로"},4000)}};
+
+load();renderAll();
 </script>
 
 </body>
